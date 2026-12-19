@@ -1,0 +1,51 @@
+C:\Users\rc2ju\Desktop\GitHub\jk-website-2026-new\memo-png\memo-2.txt
+ref 4. https://nextjs.org/learn
+    4.1 https://nextjs.org/learn/dashboard-app
+    4.2 https://nextjs.org/learn/dashboard-app/getting-started
+        chapter 1, Getting Started
+    4.3 https://nextjs.org/learn/dashboard-app/css-styling
+        chapter 2, CSS Styling
+    4.3.1 https://www.npmjs.com/package/clsx
+         
+
+
+2026-12-18
+actions:
+
+7. Nextjs learn  
+7.5 per ref 4.3 Chapter 2, CSS Styling
+7.5.1 Global styles;
+    If you look inside the /app/ui folder, you'll see a file called global.css. 
+  You can use this file to add CSS rules to all the routes in your application - 
+  such as CSS reset rules, site-wide styles for HTML elements like links, and more.
+    You can import global.css in any component in your application, but 
+  it's usually good practice to add it to your top-level component. 
+  In Next.js, this is the root layout (more on this later).
+    Add global styles to your application by navigating to /app/layout.tsx and 
+  importing the global.css file:
+   /app/layout.tsx top line,
+    import '@/app/ui/global.css';
+
+7.5.2 CSS Modules
+  create file: /app/ui/home.module.css
+  .shape {
+  height: 0;
+  width: 0;
+  border-bottom: 30px solid black;
+  border-left: 20px solid transparent;
+  border-right: 20px solid transparent;
+  }
+
+7.5.3 Using the clsx library to toggle class names
+  Per ref 4.3.1 https://www.npmjs.com/package/clsx
+  Install at VScode terminal,
+   >npm install --save clsx　<=error 原因は、npmとpnpmの混同
+
+   >pnpm approve-builds
+   >pnpm install   =>Already up to date, Done in 1.4s using pnpm v12.21.0
+   >pnpm add clsx  =>Done in 101ms using pnpm v12.21.0
+   okの様子。
+   >pnpm dev
+   >http://localhost:3000/clsx-test clsx の切替表示ok!
+   >http://localhost:3000/ app/page.tsx 表示ok!
+　

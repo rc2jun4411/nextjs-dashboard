@@ -1,0 +1,154 @@
+C:\Users\rc2ju\Desktop\GitHub\jk-website-2026-new\memo-png\memo-2.txt
+ref 4. https://nextjs.org/learn
+    4.1 https://nextjs.org/learn/dashboard-app
+    4.2 https://nextjs.org/learn/dashboard-app/getting-started
+        chapter 1, Getting Started
+    4.3 https://nextjs.org/learn/dashboard-app/css-styling
+        Chapter 2, CSS Styling
+    4.3.1 https://www.npmjs.com/package/clsx
+    4.4 https://nextjs.org/learn/dashboard-app/optimizing-fonts-images
+        Chapter 3, Optimizing Fonts and Images     
+    4.4.1 https://fonts.google.com/
+        Google Fonts website
+    4.5 https://nextjs.org/learn/dashboard-app/creating-layouts-and-pages
+     　 Chapter 4
+    4.6 https://nextjs.org/learn/dashboard-app/navigating-between-pages
+        Chapter 5
+    4.7 https://nextjs.org/learn/dashboard-app/setting-up-your-database#create-a-vercel-account
+        Chapter 6
+
+
+2026-12-19
+actions:
+
+7. Nextjs learn  
+7.6 per ref 4.4 Chapter 3, Optimizing Fonts and Images
+    adding a custom font and a hero image.
+　    ・How to add custom fonts with next/font.
+  　  ・How to add images with next/image.
+    　・How fonts and images are optimized in Next.js.  
+7.6.1 Why optimize fonts?
+  Next.js automatically optimizes fonts in the application when 
+  you use the next/font module. 
+
+7.6.2 Adding a primary font
+  add a custom Google font.
+
+7.6.3 Practice: Adding a secondary font
+  add fonts to specific elements of your application.
+  fonts.ts file, import a secondary font called Lusitana and pass it to the <p> element
+
+7.6.4 Why optimize images? =working=
+  next/image component to automatically optimize your images.
+
+  regular HTML;
+  <img
+  src="/hero.png"
+  alt="Screenshots of the dashboard project showing desktop version"
+  />
+  
+  next/image;
+  app/page.tsx,
+  import Image from 'next/image';
+        {/* Add Hero Images Here */}
+      <Image
+        src="/hero-desktop.png"
+        width={1000}
+        height={760}
+        className="hidden md:block"
+        alt="Screenshots of the dashboard project showing desktop version"
+      />
+  表示ok!
+7.6.5 house keeping, app/page.tsx
+7.6.6 Practice: Adding the mobile hero image
+  表示ok!
+
+7.7 Chapter 4, Creating Layouts and Pages ref 4.
+  In this chapter...
+  Here are the topics we'll cover
+  ・Create the dashboard routes using file-system routing.
+  ・Understand the role of folders and files when creating new route segments.
+  ・Create a nested layout that can be shared between multiple dashboard pages.
+  ・Understand what colocation, partial rendering, and the root layout are.
+
+7.7.1 Nested routing
+  Next.js uses file-system routing where folders are used to create nested routes. 
+  Each folder represents a route segment that maps to a URL segment.
+
+  Create dashboard(separate UIs) for each route using layout.tsx and page.tsx files.
+  create folder app/dashboard, then create file page.tsx in it.
+  > http://localhost:3000/dashboard
+  表示ok!
+
+7.7.2 Practice: Creating the dashboard pages, create two more pages:
+  /app/dashboard/customers/page.tsx
+  /app/dashboard/invoices/page.tsx
+
+7.7.3 Creating the dashboard layout,
+  /app/dashboard/layout.tsx
+  > http://localhost:3000/dashboard
+  表示ok! 
+
+7.8 Chapter 5: Navigating Between Pages ref 4.6
+  In this chapter...
+  Here are the topics we'll cover
+  ・How to use the next/link component.
+  ・How to show an active link with the usePathname() hook.
+  ・How navigation works in Next.js.
+
+7.8.1 Why optimize navigation?
+7.8.2 The <Link> component
+  /app/ui/dashboard/nav-links.tsx
+
+7.8.3 Pattern: Showing active links
+  to show an active link to indicate to the user what page they are 
+  currently on. 
+
+  a hook called usePathname() that you can use to check the path 
+  and implement this pattern.
+
+  /app/ui/dashboard/nav-links.tsx
+   Add React's "use client" directive to the top of the file, 
+   then import usePathname() from next/navigation:
+  
+  You can use the clsx library introduced in the chapter on CSS styling 
+  to conditionally apply class names when the link is active. 
+  When link.href matches the pathname, 
+  the link should be displayed with blue text and a light blue background.
+
+  now see the active link highlighted in blue.
+  > http://localhost:3000/dashboard
+  表示ok! navigation ok!
+          to click icon to Invoices Page and Customers Page.
+
+7.9 Chapter 6: Setting Up Your Database ref 4.7
+  setting up a PostgreSQL database from one of Vercel's marketplace 
+  integrations. 
+  In this chapter...
+　Here are the topics we'll cover
+　・Push your project to GitHub.
+　・Set up a Vercel account and link your GitHub repo for instant previews and deployments.
+　・Create and link your project to a Postgres database.
+　・Seed the database with initial data.
+
+7.9.1 Create a empty GitHub repository
+2026-12-20,
+  https://github.com/rc2jun4411/nextjs-dashboard
+  VScode, clone repository
+  C:\Users\rc2ju\Desktop\GitHub\nextjs-dashboard\ ある
+  VScode, terminal
+  >git init
+   Initialized empty Git repository in C:/Users/rc2ju/Desktop/GitHub/nextjs-dashboard/.git/
+  >git add README.md
+   warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
+  >
+
+
+
+7.9.2 Vercel, Connect and deploy your project
+2026-12-20,
+  https://vercel.com/rc2jun4411/
+  import nextjs-dashboard
+
+7.9.3 Connect and deploy your project
+  
