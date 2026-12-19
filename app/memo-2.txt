@@ -143,12 +143,13 @@ actions:
    warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
   >
 
-
-
 7.9.2 Vercel, Connect and deploy your project
 2026-12-20,
   https://vercel.com/rc2jun4411/
   import nextjs-dashboard
+  deploy, build error
 
 7.9.3 Connect and deploy your project
-  
+  VScode, terminal
+  >pnpm dev 
+
