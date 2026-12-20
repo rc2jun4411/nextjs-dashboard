@@ -16,6 +16,8 @@ ref 4. https://nextjs.org/learn
         Chapter 5
     4.7 https://nextjs.org/learn/dashboard-app/setting-up-your-database#create-a-vercel-account
         Chapter 6
+    4.7.1 https://vercel.com/docs/deployments/environments#preview-environment-pre-production#preview-urls
+        vercel Connect and deploy your project, Environments
 
 
 2026-12-19
@@ -158,15 +160,137 @@ Error: Failed to collect page data for /seed
 }
  ELIFECYCLE  Command failed with exit code 1.
 Error: [BUILD_UTILS_SPAWN_1] Command "pnpm run build" exited with 1
+
 A1:
+画面上の操作は概ね次の流れです。
+
+その Vercel import URLを開く
+Configure Project / Environment Variables を探す
+変数を追加する
+Name（Key）: POSTGRES_URL
+Value: Neon/Postgresの接続文字列
+Environment: Production、Preview、Development を必要に応じて選択
+保存してから Deploy を実行する
+見つからない場合や、すでにプロジェクトが作成済みなら：
+
+https://vercel.com/rc2jun4411/nextjs-dashboard
+左メニューの Settings
+Environment Variables
+POSTGRES_URL を追加または確認
+なお、Vercelが提示する Neon 接続文字列の種類は使用箇所により異なります。
+今回の app/seed/route.ts の 
+postgres(process.env.POSTGRES_URL!, { ssl: 'require' }) では、
+プーリング接続文字列など接続可能な POSTGRES_URL を設定します。
+値は「Neon の接続文字列をそのまま貼る」イメージです。
+
+この POSTGRES_URL が今回の bcrypt エラーの直接原因とは限りません。
+現在のローカル再生では、先に bcrypt_lib.node が存在しないためビルド
+が失敗しています。したがって、少なくとも次の順で確認するとよいです。
+GRES_URL を Production/Preview/Development に設定
+bcrypt ネイティブバインディングの問題を解消
+再デプロイ
+それでも失敗する場合は、Vercel の deployment log の bcrypt_lib.node 
+より後／その後続のエラーで、実際のDB接続エラーを確認
+取得場所
+Neonのプロジェクト画面で以下を探します。
+
+Connection Details（または「Connect」）
+接続形式として PostgreSQL を選択
+Pooled connection を選択（サーバーレス/Vercel向け）
+表示された文字列をコピー
+例（架空・伏せ字）:
+
+構造は次のとおりです。
+
+VercelのEnvironment Variablesでは:
+
+Name/Key: POSTGRES_URL
+Value: Neonが表示した接続文字列全体
+Environment: 原則として Production、Preview、Development を
+必要に応じてすべて有効化
+保存後、再デプロイ
+
+推奨する修正
+ネイティブビルド依存を避けるなら、app/seed/route.ts を bcryptjs に
+変更するのが簡単です。
+ローカルで実行します。
+app/seed/route.ts の先頭を変更します。
+残りのコードは通常、次の部分を含めて変更不要です。
+変更後:
+Vercelで再デプロイします。
+
+DB連携とは別に現在の bcrypt ビルドエラーも先に解消します。
+手順は次の順で進めると迷いにくいです。
+
+https://vercel.com/rc2jun4411/nextjs-dashboard を開く
+プロジェクトが未作成なら、GitHubリポジトリをImportする
+プロジェクト画面で Storage を開く
+Create Database または Connect Store を選択
+Neonを選択
+Neonアカウント／組織を認証し、データベースを作成または既存データベースへ接続
+このプロジェクトへ接続し、環境（Production、Preview、Development）を選択
+その後、プロジェクトの Settings → Environment Variables を開き、少なく
+とも次が存在するか確認します。
+
+POSTGRES_URL
+必要な場合は POSTGRES_PRISMA_URL
+必要な場合は POSTGRES_URL_NON_POOLING
+Neon連携で自動設定された場合は、接続文字列を手動でコピーする必要はありません。
+
+Q2:
+bcryptjsにすると、Cannot find moduleになります？
+A2:
+bcryptjs はネイティブバインディングではないため、
+再度「Cannot find module 'bcryptjs'」と出る可能性があるのは、
+主にインストールされていない／依存関係が古い／ロックファイルと
+実体がずれている場合です。
+手順は次のとおりです。
+app/seed/route.ts を次にします。
+import bcrypt from 'bcryptjs';
+
+確認:
+pnpm exec node -e "console.log(require.resolve('bcryptjs'))" =>ok!
+pnpm run build =>ok!
+$ next build
+▲ Next.js 16.5.3 (Turbopack)
+✓ Running next.config.ts took 857ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 10.7s
+  Running TypeScript ...
+  Finished TypeScript in 15.0s ...
+  Collecting page data using 3 workers ...
+✓ Collecting page data using 3 workers in 4.6s
+  Generating static pages using 3 workers (0/9) ...
+  Generating static pages using 3 workers (2/9) 
+  Generating static pages using 3 workers (4/9) 
+  Generating static pages using 3 workers (6/9) 
+✓ Generating static pages using 3 workers (9/9) in 830ms
+  Finalizing page optimization ...
+✓ Finalizing page optimization in 65ms
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /clsx-test
+├ ○ /dashboard
+├ ○ /dashboard/customers
+├ ○ /dashboard/invoices
+├ ƒ /query
+└ ƒ /seed
 
 
-
-
-
-
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
 
 7.9.3 Connect and deploy your project
   VScode, terminal
   >pnpm dev 
+$ next dev --turbopack
+▲ Next.js 16.5.3 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://192.168.56.1:3000
+✓ Ready in 2.5s
+✓ Running next.config.ts took 108ms
+
 

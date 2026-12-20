@@ -1,0 +1,29 @@
+C:\Users\rc2ju\Desktop\GitHub\nextjs-dashboard-1\app\memo-3.txt
+
+ref 4. https://nextjs.org/learn
+    4.1 https://nextjs.org/learn/dashboard-app
+    4.2 https://nextjs.org/learn/dashboard-app/getting-started
+        chapter 1, Getting Started
+    4.3 https://nextjs.org/learn/dashboard-app/css-styling
+        Chapter 2, CSS Styling
+    4.3.1 https://www.npmjs.com/package/clsx
+    4.4 https://nextjs.org/learn/dashboard-app/optimizing-fonts-images
+        Chapter 3, Optimizing Fonts and Images     
+    4.4.1 https://fonts.google.com/
+        Google Fonts website
+    4.5 https://nextjs.org/learn/dashboard-app/creating-layouts-and-pages
+     　 Chapter 4
+    4.6 https://nextjs.org/learn/dashboard-app/navigating-between-pages
+        Chapter 5
+    4.7 https://nextjs.org/learn/dashboard-app/setting-up-your-database#create-a-vercel-account
+        Chapter 6
+    4.7.1 https://vercel.com/docs/deployments/environments#preview-environment-pre-production#preview-urls
+        vercel Connect and deploy your project, Environments
+
+
+2026-12-21
+actions:
+
+7. Nextjs learn  
+7.9 Chapter 6: Setting Up Your Database ref 4.7
+7.9.4 Vercel deploy build error解消後の確認
