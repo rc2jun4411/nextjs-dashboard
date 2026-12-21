@@ -1,0 +1,210 @@
+C:\Users\rc2ju\Desktop\GitHub\nextjs-dashboard-1\app\memo-3.txt
+
+ref 4. https://nextjs.org/learn
+
+    4.7 https://nextjs.org/learn/dashboard-app/setting-up-your-database#create-a-vercel-account
+        Chapter 6
+    4.7.1 https://vercel.com/docs/deployments/environments#preview-environment-pre-production#preview-urls
+        vercel Connect and deploy your project, Environments
+    4.7.2 https://vercel.com/docs/cli/storage
+        
+
+
+2026-12-21
+actions:
+
+7. Nextjs learn  
+7.9 Chapter 6: Setting Up Your Database ref 4.7
+project folder: C:\Users\rc2ju\Desktop\GitHub\nextjs-dashboard-1
+
+7.9.5 Create a Postgres database
+7.9.5.1 vercel storage, 
+ Usage ref 4.7.2 https://vercel.com/docs/cli/storage
+
+at VScode terminal;
+
+Commands;
+list:
+>vercel storage list
+ Vercel CLI 69.1.0
+  Store                         ID                       Product       Status      Projects        
+  neon-claret-flame             store_4SyrTXg9cltCSm9n   Neon          available   not connected   
+  jk-database-project-02-blob   store_1hYXajBWephKEwnz   Vercel Blob   available   not connected   
+  supabase-bole-cushion         store_Ixq7zVjz7GAAZVff   Supabase      suspended   not connected   
+  neon-charcoal-lighthouse      store_LOmvWgeo4sEbgIf3   Neon          available   not connected   
+  neon-camel-pebble             store_xP7Zu3QYEXfUD8cQ   Neon          available   not connected   
+  neon-amber-forest             store_FbJyGYNtfKKboE3s   Neon          available   not connected   
+
+>vercel storage status
+ Vercel CLI 69.1.0
+ Error: No project resolved. Pass --project <name-or-id>, or link this directory first.
+
+>vercel storage list --type global-config --json
+ {
+  "stores": []
+ }
+
+create:
+>vercel storage create my-uploads --type blob --access private
+>vercel storage create feature-config --type global-config --items '{"enabled":true}'
+
+inspect:
+>vercel storage inspect my-uploads
+>vercel storage inspect feature-config --type global-config --json
+
+connect:
+>vercel storage connect my-uploads --project my-app --dry-run --json
+>vercel storage connect my-uploads --project my-app --yes
+
+default,
+>vercel storage connect my-uploads --environment production --environment preview
+
+status:
+>vercel storage status
+>vercel storage status my-uploads
+>vercel storage status --all --json
+
+disconnect:
+>vercel storage disconnect my-uploads --dry-run --json
+>vercel storage disconnect my-uploads
+>vercel storage disconnect my-uploads --all
+
+delete:
+>vercel storage delete my-uploads
+>vercel storage delete feature-config --type global-config
+
+>vercel storage delete supabase-bole-cushion
+ Vercel CLI 69.1.0
+ Error: supabase-bole-cushion is a Marketplace resource (Supabase). Use `vercel integration resource delete` to delete it.
+>vercel integration resource delete supabase-bole-cushion
+ Vercel CLI 69.1.0
+> supabase-bole-cushion will be deleted permanently.
+  Resource        rc2jun4411/supabase-bole-cushion
+
+  Deletes resource supabase-bole-cushion (Supabase) and all its data.
+  This cannot be undone.
+? Are you sure? yes
+> Success! supabase-bole-cushion successfully deleted.
+
+>vercel integration resource delete jk-database-project-02-blob 
+ Error: A problem occurred when attempting to delete jk-database-project-02-blob: Integration store not found (404)
+
+>vercel integration resource delete neon-amber-forest
+ > Success! neon-amber-forest successfully deleted.
+
+>vercel integration resource delete neon-camel-pebble
+ > Success! neon-camel-pebble successfully deleted.
+
+>vercel integration resource delete neon-charcoal-lighthouse
+ > Success! neon-charcoal-lighthouse successfully deleted.
+
+>vercel storage list
+Vercel CLI 69.1.0
+  Store                         ID                       Product       Status      Projects        
+  neon-claret-flame             store_4SyrTXg9cltCSm9n   Neon          available   not connected   
+  jk-database-project-02-blob   store_1hYXajBWephKEwnz   Vercel Blob   available   not connected 
+
+Neon x Vercel Database:
+https://console.neon.tech/app/org-wispy-dew-68315074/projects
+
+7.9.5.2 Seed your database
+
+7.9.5.3 Executing queries
+VScode, open file: app/query/route.ts;
+ ・uncomment the file,
+ ・remove the Response.json() block, and 
+ ・navigate to localhost:3000/query
+
+http://localhost:3000/query
+{"message":"Uncomment this file and remove this line. 
+You can delete this file when you are finished."}
+
+Q1:
+invoice `amount` and `name`が表示されません？
+databaseは"https://console.neon.tech/app/projects/winter-heart-22301068/branches/br-wandering-waterfall-bc51h8i6"
+に作成してます。
+A1:
+原因は主に以下です。
+
+app/query/route.ts が以前は空オブジェクトを返し、クエリ処理もコメントアウトされて
+いました。
+今回ルートを修正し、ビルドは成功しました。
+現在の /query は500を返します。このワークスペースでは .env / .env.local がなく、
+POSTGRES_URL が設定されているか確認できません。
+NeonのURLだけではアプリの接続先を指定できません。
+対象branchの接続文字列を POSTGRES_URL に設定する必要があります。
+
+ローカルでは、プロジェクト直下に .env.local を作成して例えば次を設定してください。
+
+設定後は開発サーバーを再起動し、http://localhost:3000/query を確認してください。
+
+結果例: [{"amount":666,"name":"顧客名"}]
+[] の場合: 対象DBに amount = 666 のinvoice、またはseedデータがありません。
+接続エラーの場合: Neon branch、database、role、接続文字列が一致しているか
+確認してください。
+
+なおダッシュボード画面のLatest Invoicesで表示させる場合は別に、
+latest-invoices.tsx の表示コードがコメントアウトされています。
+また page.tsx は現在プレースホルダーです。
+/query とダッシュボード表示は別経路です。
+
+Q2:
+POSTGRES_URL="対象ブランチの接電文字列"はどこにありますか？　
+今、https://console.neon.tech/app/projects/winter-heart-22301068/branches/br-wandering-waterfall-bc51h8i6を開いています？
+A2:
+はい、Neon Console の対象 branch を開いているのが確認できれば、接続文字列は
+その画面の「Connect」または「Connection details」から取得できます。
+
+画面右上付近の Connect をクリック ok!
+Database と Role を選択
+Database は通常 neondb ok!
+Role は通常 neondb_owner ok!
+
+接続方法で通常は次を選択
+Connection Pooling => 緑のtoggle switcをon  
+または直接接続を選ぶ（必要なら POSTGRES_URL_NON_POOLING 用）
+
+表示された文字列をコピー
+通常は postgresql://ユーザー名:パスワード@ホスト/データベース名?...
+ホストに -pooler が含まれるものがPooledです。
+
+=>postgresql://neondb_owner:npg_Y8iZRIm5OrFS@ep-misty-paper-bcqk6u4m-pooler.c-16.us-east-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+
+プロジェクトルートの .env.local に設定します。　
+=>ok! 済
+VScode terminal,
+>pnpm dev 
+>http://localhost:3000/query
+ [{"amount":666,"name":"Evil Rabbit"},
+  {"amount":666,"name":"Evil Rabbit"},
+  {"amount":666,"name":"Evil Rabbit"}]
+
+Q2:
+表示できました。🎉
+A2:
+Evil Rabbit が3件表示される理由は、クエリ自体ではなく、対象のNeon DBに 
+amount = 666 の請求書が3件登録されている可能性が高いです。
+Seed処理を複数回実行した場合にも重複します。
+Neon SQL Editorで確認できます。
+
+
+重複の件数を確認するなら：
+チュートリアルのSeedが重複しない場合、元データでは通常 666 の請求書は1件
+のはずです。3件なら一度または複数回Seedを再投入した可能性があります。
+重複行を削除する場合は、まずSQL Editorで結果を確認し、削除対象の 
+id を特定してから実行してください。
+id が重複しないUUIDなら、全件ではなく不要な行だけ削除するのが安全です。
+
+次に確認したい場合は、上記1つ目のSQLの実行結果（特に id と date）を共有
+してください。
+
+接続文字列やパスワードは貼らないでください。
+
+Q3: 
+Neon SQL Editor　は　どこですか？
+[{
+  "amount": 666,
+  "name": "Evil Rabbit",
+  "row_count": 3
+}]
+A3:
