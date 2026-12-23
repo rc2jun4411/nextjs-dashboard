@@ -1,0 +1,190 @@
+C:\Users\rc2ju\Desktop\GitHub\nextjs-dashboard-1\app\memo-3.txt
+
+ref 4. https://nextjs.org/learn
+
+    4.7 https://nextjs.org/learn/dashboard-app/setting-up-your-database#create-a-vercel-account
+        Chapter 6
+    4.7.1 https://vercel.com/docs/deployments/environments#preview-environment-pre-production#preview-urls
+        vercel Connect and deploy your project, Environments
+    4.7.2 https://vercel.com/docs/cli/storage
+
+    4.8 https://nextjs.org/learn/dashboard-app/fetching-data
+        Chapter 7
+
+    4.9 https://nextjs.org/learn/dashboard-app/static-and-dynamic-rendering            
+        Chapter 8
+
+    4.10 https://nextjs.org/learn/dashboard-app/streaming
+         Chapter 9
+
+
+2026-12-21
+actions:
+
+7. Nextjs learn  
+7.10 Chapter 7, Fetching Data
+　fetch data for your application, and build out your 
+dashboard overview page.
+  In this chapter...
+  Here are the topics we'll cover
+　・Learn about some approaches to fetching data: APIs, ORMs, SQL, etc.
+　・How Server Components can help you access back-end resources more securely.
+　・What network waterfalls are.
+　・How to implement parallel data fetching using a JavaScript Pattern.
+
+7.10.1 Choosing how to fetch data
+  API layer
+  Database queries
+    SQL（Structured Query Language）：
+      リレーショナルデータベース（RDB）からデータを検索・追加・更新・削除したり、
+      データベースの構造や権限を管理したりするための標準的なデータベース言語
+    ORM（Object-Relational Mapping）：
+    　プログラミング言語のオブジェクトとリレーショナルデータベース（RDB）の
+    テーブルを対応づけ、SQLを直接書かずにデータベース操作を行えるようにする
+    技術・仕組み　
+
+7.10.2  Using React Server Components to fetch data
+7.10.3 Using SQL
+  /app/lib/data.ts
+  /app/lib/definitions
+  /app/lib/utils
+
+7.10.4 Fetching data for the dashboard overview page
+  edit;
+  /app/dashboard/page.tsx
+7.10.4.1 Fetching data for <RevenueChart/>  
+  /app/ui/dashboard/revenue-chart.tsx
+  uncommented, 
+   http://localhost:3000/dashboard 表示ok!
+
+7.10.4.2 Fetching data for <LatestInvoices/>
+  edit to get the latest 5 invoices, sorted by date. 
+  this is the SQL query from your data.ts file:
+
+  /app/lib/data.ts
+  /app/dashboard/page.tsx
+  uncommented, 
+   http://localhost:3000/dashboard 表示ok!
+
+7.10.4.3 Practice: Fetch data for the <Card> components
+  /app/dashboard/page.tsx
+  uncommented, 
+   http://localhost:3000/dashboard 表示ok!
+
+7.10.4.4 Parallel data fetching
+  /app/lib/data.ts
+  Already implimented.
+
+7.11 Chapter 8, Static and Dynamic Rendering working
+　　In this chapter...
+　　Here are the topics we'll cover
+  ・What static rendering is and how it can improve your application's performance.
+  ・What dynamic rendering is and when to use it.
+  ・Different approaches to make your dashboard dynamic.
+  ・Simulate a slow data fetch to see what happens.
+
+7.11.1 What is Static Rendering?
+  With static rendering, data fetching and rendering happens on the server at build time 
+  (when you deploy) or when revalidating data.
+  Whenever a user visits your application, the cached result is served. 
+  There are a couple of benefits of static rendering:  
+  ・Faster Websites -
+  ・Reduced Server Load - 
+  ・SEO - 
+
+7.11.2 What is Dynamic Rendering?
+  With dynamic rendering, content is rendered on the server for each user at request time 
+  (when the user visits the page). 
+  There are a couple of benefits of dynamic rendering:
+
+7.11.3 Simulating a Slow Data Fetch
+  The dashboard application we're building is dynamic.
+  However, there is still one problem mentioned in the previous chapter. 
+  What happens if one data request is slower than all the others?
+  Let's simulate a slow data fetch. 
+  In app/lib/data.ts, uncomment the console.log and setTimeout inside fetchRevenue():
+  /app/lib/data.ts;
+ uncomments at 3 lines in it.
+   http://localhost:3000/dashboard; => 右click, Inspect shows;
+
+Download the React DevTools for a better development experience: https://react.dev/link/react-devtools
+forward-logs-shared.ts:120 [HMR] connected
+forward-logs-shared.ts:120  Server  Fetching revenue data...
+forward-logs-shared.ts:120  Server  Data fetch completed after 3 seconds.
+
+Chapter 8, done!
+
+7.12 Chapter 9, Streaming ref 4.10
+  In this chapter...
+  Here are the topics we'll cover
+　・What streaming is and when you might use it.
+　・How to implement streaming with loading.tsx and Suspense.
+　・What loading skeletons are.
+　・What Next.js Route Groups are, and when you might use them.
+
+7.12.1 Streaming a whole page with loading.tsx
+  edit
+  /app/dashboard/loading
+  .tsx
+  => http://localhost:3000/dashboard shown "Loading..." during rendering.
+
+7.12.2 Adding loading skeletons(骨組み, framework, skeleton, structure, build)
+    Any UI you add in loading.tsx will be embedded as part of the 
+  static file, and sent first. Then, the rest of the dynamic content 
+  will be streamed from the server to the client.
+    Inside your loading.tsx file, import a new component called 
+  <DashboardSkeleton>:
+  edit;
+  /app/dashboard/loading.tsx
+   http://localhost:3000/dashboard; => gray out page during loading, 
+                                 then back to static rendering page.    
+
+7.12.3 Fixing the loading skeleton bug with route groups
+    Now, the loading.tsx file will only apply to your dashboard overview 
+  page.
+    Route groups allow you to organize files into logical groups without
+  affecting the URL path structure. When you create a new folder using 
+  parentheses (), the name won't be included in the URL path.
+    So /dashboard/(overview)/page.tsx becomes /dashboard.
+  
+  add and edit;
+  /app/dashboard/(overview)/page.tsx
+  
+    Finally, update the <RevenueChart> component to fetch its own data and 
+  remove the prop passed to it:
+    edit;
+  /app/ui/dashboard/revenue-chart
+    reload http://localhost:3000/dashboard, VScode terminal, shown message,
+  => Fetching revenue data...
+     Data fetch completed after 3 seconds.
+     GET /dashboard 200 in 7.0s (next.js: 1.3ms, application-code: 7.0s)
+
+7.12.4 Practice: Streaming <LatestInvoices>
+    Now it's your turn! Practice what you've just learned by streaming the 
+    <LatestInvoices> component.
+  edit, replace,  
+  /app/dashboard/(overview)/page.tsx
+
+  edit,
+  /app/ui/dashboard/latest-invoices.tsx
+  http://localhost:3000/dashboard; => 表示ok! 
+
+7.12.5 Grouping components
+  To create more of a staggered effect, 
+  you can group the cards using a wrapper component. 
+  This means the static <SideNav/> will be shown first, followed by the cards, etc.
+  edit,
+  /app/dashboard/(overview)/page.tsx
+    Delete your <Card> components.
+    Delete the fetchCardData() function.
+    Import a new wrapper component called <CardWrapper />.
+    Import a new skeleton component called <CardsSkeleton />.
+    Wrap <CardWrapper /> in Suspense.
+
+  edit,  
+  /app/ui/dashboard/cards.tsx
+
+  http://localhost:3000/dashboard; => 表示ok! 
+  completed Chapter 9.
+
+  Next to be Chapter 10.

@@ -1,3 +1,5 @@
+// C:\Users\rc2ju\Desktop\GitHub\nextjs-dashboard-1\app\query\route.ts
+
 import postgres from 'postgres';
 
 const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });

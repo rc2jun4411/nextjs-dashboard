@@ -1,0 +1,363 @@
+C:\Users\rc2ju\Desktop\GitHub\nextjs-dashboard-1\app\memo-3.txt
+
+ref 4. https://nextjs.org/learn
+
+    4.7 https://nextjs.org/learn/dashboard-app/setting-up-your-database#create-a-vercel-account
+        Chapter 6
+    4.7.1 https://vercel.com/docs/deployments/environments#preview-environment-pre-production#preview-urls
+        vercel Connect and deploy your project, Environments
+    4.7.2 https://vercel.com/docs/cli/storage
+
+    4.8 https://nextjs.org/learn/dashboard-app/fetching-data
+        Chapter 7
+
+    4.9 https://nextjs.org/learn/dashboard-app/static-and-dynamic-rendering            
+        Chapter 8
+
+    4.10 https://nextjs.org/learn/dashboard-app/streaming
+         Chapter 9
+
+    4.11 https://nextjs.org/learn/dashboard-app/adding-search-and-pagination
+         Chapter 10
+
+
+2026-12-22
+actions:
+
+7. Nextjs learn  
+7.13 Chapter 10, Adding Search and Pagination
+  Now let's move on to the /invoices page, and learn how to add search and pagination.
+  In this chapter...
+  Here are the topics we'll cover
+  ・Learn how to use the Next.js APIs: useSearchParams, usePathname, and useRouter.
+  ・Implement search and pagination using URL search params.
+
+7.13.1 Starting code
+  edit,
+  /app/dashboard/invoices/page.tsx
+    <Search/> allows users to search for specific invoices.
+    <Pagination/> allows users to navigate between pages of invoices.
+    <Table/> displays the invoices.
+
+    Your search functionality will span the client and the server. 
+  When a user searches for an invoice on the client, the URL params will be updated, 
+  data will be fetched on the server, 
+  and the table will re-render on the server with the new data.  
+
+7.13.2 Why use URL search params?
+  There are a couple of benefits of implementing search with URL params:
+  ・Bookmarkable and shareable URLs: Since the search parameters are in the URL, 
+  　users can bookmark the current state of the application, 
+  　including their search queries and filters, for future reference or sharing.
+
+  ・Server-side rendering: 
+  　URL parameters can be directly consumed on the server to render the initial state, 
+    making it easier to handle server rendering.
+
+  ・Analytics and tracking: 
+  　Having search queries and filters directly in the URL makes it easier 
+    to track user behavior without requiring additional client-side logic.
+
+7.13.3 Adding the search functionality
+  These are the Next.js client hooks;
+・useSearchParams- 
+    Allows you to access the parameters of the current URL. 
+    For example, the search params for this URL /dashboard/invoices?page=1&query=pending 
+    would look like this: {page: '1', query: 'pending'}.
+
+・usePathname - Lets you read the current URL's pathname. 
+    For example, for the route /dashboard/invoices, 
+    usePathname would return '/dashboard/invoices'.
+
+・useRouter - 
+    Enables navigation between routes within client components programmatically. 
+    There are multiple methods you can use.  
+
+Here's a quick overview of the implementation steps:
+7.13.3.1. Capture the user's input. <Search> Component,
+  ・"use client" - This is a Client Component, which means you can use 
+    event listeners and hooks.
+  ・<input> - This is the search input.
+  edit per Chapter 10;
+  /app/ui/search.tsx
+  >http://localhost:3000/dashboard/invoices => 表示ok! shown input box to search.
+  Chromeで
+  >http://localhost:3000/dashboard/invoices/create 表示ok! screen shot png保存。
+
+7.13.3.2. Update the URL with the search params.
+  /app/ui/search.tsx
+    Import the useSearchParams hook from next/navigation and 
+  assign it to a variable:
+  
+  edit,
+    Inside handleSearch, create a new URLSearchParams instance using your 
+  new searchParams variable.
+  
+  edit,
+    URLSearchParams is a Web API that provides utility methods 
+  for manipulating the URL query parameters. 
+  Instead of creating a complex string literal, 
+  you can use it to get the params string like ?page=1&query=a.
+    Now that you have the query string. 
+  You can use Next.js's useRouter and usePathname hooks 
+  to update the URL.
+    Import useRouter and usePathname from 'next/navigation', and use the 
+  replace method from useRouter() inside handleSearch:
+  
+  edit,
+  => replace(`${pathname}?${params.toString()}`);
+
+  Here's a breakdown of what's happening:
+  ・${pathname} is the current path, in your case, "/dashboard/invoices".
+  ・As the user types into the search bar, params.toString() translates
+  　 this input into a URL-friendly format.
+  ・replace(${pathname}?${params.toString()}) updates the URL with the
+  　 user's search data. 
+    For example, /dashboard/invoices?query=lee 
+  　if the user searches for "Lee".
+  ・The URL is updated without reloading the page, thanks to Next.js's 
+  　client-side navigation 
+  (which you learned about in the chapter on navigating between pages.)
+
+
+7.13.3.3. Keep the URL in sync with the input field.
+2026-12-23
+Q1:
+Chromeで表示しているurl http://localhost:3000/dashboard　で、
+## Latest Invoicesが崩れています（壊してしまったかも）？　直せますか？
+A1:
+直せました。
+原因は、ダッシュボードページがChapter 7のprops方式（revenue・latestInvoicesを渡す）ですが、Chart／Latest InvoicesコンポーネントがChapter 9方式（コンポーネント内部で取得）になって混在していたことです。
+修正内容:
+app/dashboard/page.tsx から不要なpropsを削除
+RevenueChart と LatestInvoices をpropsなしで呼び出すChapter 9構成へ統一
+latest-invoices.tsx の見出し「Latest Invoices JK」を「Latest Invoices」へ戻しました
+
+A2:
+次を確認してください。
+
+Neon SQL Editorの接続先ホスト名
+.env.local のホスト名（パスワードは伏せてホスト名だけ）
+localhost:3000 を起動しているプロセスがこのプロジェクトのものか
+
+A3:
+解決できました。Latest Invoicesは重複ではなく、最新5件が正しく表示されています。
+
+Q4:
+dashboard pageのtree構造を作成できますか？特にNeonとの関係が理解できません?
+A4:
+はい。/dashboard の構造と、Neonまでの関係を次のように整理できます。
+
+画面ツリー
+ブラウザー
+└─ http://localhost:3000/dashboard
+   └─ Next.js route
+      └─ app/dashboard/
+         ├─ layout.tsx
+         │  └─ SideNav
+         │     └─ ナビゲーションメニュー
+         │
+         └─ page.tsx
+            ├─ fetchCardData()
+            │  ├─ Collected Card
+            │  ├─ Pending Card
+            │  ├─ Total Invoices Card
+            │  └─ Total Customers Card
+            │
+            └─ 画面下部の grid
+               ├─ RevenueChart
+               │  └─ fetchRevenue()
+               │
+               └─ LatestInvoices
+                  └─ fetchLatestInvoices()
+
+対応ファイル:
+app/
+├─ dashboard/
+│  ├─ layout.tsx                 # /dashboard配下共通レイアウト
+│  └─ page.tsx                   # /dashboardのページ
+│
+└─ ui/
+   └─ dashboard/
+      ├─ sidenav.tsx              # 左メニュー
+      ├─ cards.tsx                # Card表示
+      ├─ revenue-chart.tsx        # Recent Revenue
+      └─ latest-invoices.tsx      # Latest Invoices
+Next.jsではフォルダ構造とURLが対応します。
+
+・app/dashboard/page.tsx → /dashboard
+・app/dashboard/layout.tsx → /dashboard配下の共通外枠
+・app/dashboard/invoices/page.tsx → /dashboard/invoices
+
+Neonとの関係
+Neonはブラウザーに直接接続するものではありません。
+Chrome
+  ↓ HTTPリクエスト
+  http://localhost:3000/dashboard
+  ↓
+Next.js Server Component
+  app/dashboard/page.tsx
+  app/ui/dashboard/*.tsx
+  ↓
+app/lib/data.ts
+  postgres(process.env.POSTGRES_URL!)
+  ↓ TCP/SQL over SSL
+Neon PostgreSQL
+  branch
+  └─ database neondb
+     ├─ customers
+     ├─ invoices
+     └─ revenue
+  ↓ SQL結果
+Next.js Server
+  ↓ HTML / React Server Component payload
+Chromeで描画
+
+重要な点:
+
+・ChromeはNeonへ直接接続しません。
+・ChromeはNext.jsのローカルサーバーへアクセスします。
+・Next.jsサーバーが app/lib/data.ts を実行します。
+・postgres(process.env.POSTGRES_URL!) が接続文字列を使います。
+・接続文字列は通常 .env.local にあります。
+・接続先はNeon projectの特定branch/databaseです。
+・SQL Editorで操作するのも、そのNeon接続先のデータです。
+
+概念的には次です。
+.env.localのPOSTGRES_URL
+  = どのNeon endpoint/databaseへ接続するか
+Neon Console SQL Editor
+  = ブラウザーから同じdatabaseへ手動でSQLを実行する管理画面
+app/lib/data.ts
+  = アプリから同じdatabaseへSQLを実行するコード
+dashboard components
+  = SQL結果を表示するUI
+
+現在のダッシュボードのデータ取得
+app/dashboard/page.tsx：
+Page
+└─ fetchCardData()
+   ├─ COUNT(invoices)
+   ├─ COUNT(customers)
+   └─ SUM(invoices.status)
+
+この結果が画面上部の4枚のカードになります。
+app/ui/dashboard/revenue-chart.tsx：
+
+RevenueChart
+└─ fetchRevenue()
+   └─ SELECT * FROM revenue
+      └─ Recent Revenueの棒グラフ
+
+app/ui/dashboard/latest-invoices.tsx：
+LatestInvoices
+└─ fetchLatestInvoices()
+   ├─ SELECT ...
+   ├─ FROM invoices
+   ├─ JOIN customers
+   ├─ ORDER BY invoices.date DESC
+   ├─ LIMIT 5
+   └─ formatCurrency()
+      └─ Latest Invoicesの5行
+
+例えばLatest Invoicesでは概念的に次の関係です。
+invoices                    customers
+┌ customer_id ──────────────┐
+│ amount                    │ id
+│ date                      │ name
+│ status                    │ email
+│ id                        │ image_url
+└───────────────────────────┘
+             JOIN
+              ↓
+invoiceごとの顧客情報付き行
+  name, email, image_url, amount
+
+Chapter 7とChapter 9の関係
+現在の構成はChapter 9寄りです。RevenueChartとLatestInvoicesは
+自分自身でデータ取得します。
+<RevenueChart />
+  -> RevenueChart内部でfetchRevenue()
+
+<LatestInvoices />
+  -> LatestInvoices内部でfetchLatestInvoices()
+
+一方、app/ui/dashboard/cards.tsxには　Chapter 9のCardWrapperがあり、
+内部でfetchCardData()を実行します。
+
+ただし現在の app/dashboard/page.tsx は、ページ側でもfetchCardData()
+を実行して個別のCardを描画しています。CardWrapperを使っていないなら、
+Chapter 9のカード構成とは混在しています。
+
+また、現在のページとチャート・Latest Invoicesの取得はサーバー側なので、
+ブラウザーのConsoleではなくNext.jsサーバー側のログで確認するのが適切です。
+
+Neon Consoleで見るものとアプリで見るもの
+Neon SQL Editor
+  "現在接続中のdatabaseに今ある生データ"
+      ↓
+  invoices / customers / revenue を確認・変更
+      ↓
+  app/lib/data.tsのSQLが同じdataを取得
+      ↓
+  /dashboardへ表示
+
+もしNeonで削除したのにアプリが変わらない場合は、次を確認します。
+
+SQL Editorが期待するproject・branch・databaseに接続しているか
+.env.localのPOSTGRES_URLが同じNeon endpoint/databaseを指しているか
+開発サーバーを再起動したか
+別ポートや別プロジェクトのサーバーを見ていないか
+接続文字列自体は貼らないでください。ホスト名とdatabase名だけなら比較
+しやすいです。
+
+データの金額単位
+このチュートリアルでは請求額は通常、データベース上の整数の「セント単位」
+として扱われます。
+DB: 44800
+  ↓ formatCurrency(44800)
+画面: $448.00
+
+app/lib/utils.ts のformatCurrencyは / 100 しています。
+
+Mermaid版
+DB: 44800
+  ↓ formatCurrency(44800)
+画面: $448.00
+要約すると、
+Neonはデータの保存場所、
+app/lib/data.tsはSQLを実行する窓口、
+dashboardのpageとコンポーネントは結果を並べるUIです。
+
+Q5:
+ありがとうございます。復習してから、先に進めます
+A5:
+了解です。復習して不明点が出たら、該当箇所や気になっている
+矢印を指定して教えてください。
+接続文字列やパスワードは貼らずに進められます。
+
+GitHub 8th commit
+2026-12-23
+
+7.13.3 Adding the search functionality
+7.13.3.2. Update the URL with the search params.
+
+
+
+
+
+7.13.3.4. Update the table to reflect the search query.
+
+
+
+
+
+
+
+
+
+
+
+
+
+=to be continued=

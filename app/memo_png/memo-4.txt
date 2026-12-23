@@ -7,7 +7,10 @@ ref 4. https://nextjs.org/learn
     4.7.1 https://vercel.com/docs/deployments/environments#preview-environment-pre-production#preview-urls
         vercel Connect and deploy your project, Environments
     4.7.2 https://vercel.com/docs/cli/storage
-        
+
+    4.8 https://nextjs.org/learn/dashboard-app/fetching-data
+        Chapter 7
+                
 
 
 2026-12-21
@@ -208,3 +211,15 @@ Neon SQL Editor　は　どこですか？
   "row_count": 3
 }]
 A3:
+
+Q4:
+次の学習に進みます。
+A4:
+それでは次の章へ進んでください。
+学習の進捣先が分かれば、該当章の詰まりを一緒に確認できます。
+
+7.9.5.3 Executing queries　done!
+7.9.5.4 Seed your database　done!
+7.9.5.5 Executing queries　done!
+
+7.10 Chapter 7, Fetching Data
