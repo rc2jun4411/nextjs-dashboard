@@ -1,3 +1,5 @@
+// C:\Users\rc2ju\Desktop\GitHub\nextjs-dashboard-1\app\ui\invoices\table.tsx
+
 import Image from 'next/image';
 import { UpdateInvoice, DeleteInvoice } from '@/app/ui/invoices/buttons';
 import InvoiceStatus from '@/app/ui/invoices/status';
@@ -109,7 +111,7 @@ export default async function InvoicesTable({
                   </td>
                   <td className="whitespace-nowrap py-3 pl-6 pr-3">
                     <div className="flex justify-end gap-3">
-                      <UpdateInvoice id={invoice.id} />
+                      <UpdateInvoice id={invoice.id} /> {/* confirmed Chapter 11 */}
                       <DeleteInvoice id={invoice.id} />
                     </div>
                   </td>

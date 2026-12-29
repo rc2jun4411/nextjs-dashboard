@@ -1,0 +1,332 @@
+C:\Users\rc2ju\Desktop\GitHub\nextjs-dashboard-1\app\memo-3.txt
+
+ref 4. https://nextjs.org/learn
+
+    4.7 https://nextjs.org/learn/dashboard-app/setting-up-your-database#create-a-vercel-account
+        Chapter 6
+    4.7.1 https://vercel.com/docs/deployments/environments#preview-environment-pre-production#preview-urls
+        vercel Connect and deploy your project, Environments
+    4.7.2 https://vercel.com/docs/cli/storage
+
+    4.8 https://nextjs.org/learn/dashboard-app/fetching-data
+        Chapter 7
+
+    4.9 https://nextjs.org/learn/dashboard-app/static-and-dynamic-rendering            
+        Chapter 8
+
+    4.10 https://nextjs.org/learn/dashboard-app/streaming
+         Chapter 9
+
+    4.11 https://nextjs.org/learn/dashboard-app/adding-search-and-pagination
+         Chapter 10
+
+    4.12 https://nextjs.org/learn/dashboard-app/mutating-data      
+         Chapter 11
+    
+    4.13 https://nextjs.org/learn/dashboard-app/error-handling
+         Chapter 12
+
+    4.14 https://nextjs.org/learn/dashboard-app/improving-accessibility
+         Chapter 13
+    
+
+2026-12-27
+actions:
+Chapter 13, Improving Accessibility
+  In this chapter...
+  Here are the topics we'll cover
+　・How to use eslint-plugin-jsx-a11y with Next.js to implement accessibility
+　　best practices.
+　・How to implement server-side form validation.
+　・How to use the React useActionState hook to handle form errors, and 
+    display them to the user.
+  we'll discuss the accessibility features available in Next.js and 
+  some common practices to make your applications more accessible.
+
+7.13.7 Using the ESLint accessibility plugin in Next.js
+    Next.js's ESLint configuration includes the eslint-plugin-jsx-a11y plugin, 
+  which helps catch accessibility issues early. For example, 
+  this plugin warns if you have images without alt text, use the aria-* and 
+  role attributes incorrectly, and more.
+
+7.13.7.1 Begin by installing ESLint:
+VScode terminal;
+>pnpm add -D eslint eslint-config-next => ok!
+
+7.13.7.2 Next, create an eslint.config.mjs file in the root of your project.
+create then edit,
+nextjs-dashboard-1/eslint.config.mjs/
+
+7.13.7.3 Now add a lint script to your package.json file:
+add "lint": "eslint ."
+
+VScode terminal;
+devDependencies:
++ eslint 10.17.0
++ eslint-config-next 16.5.3 => ok!
+
+7.13.7.4 Then run "pnpm lint" in your terminal:
+$ eslint . => ok!
+If there are no linting errors, 
+ESLint will complete without any output. 
+However, what would happen if you had an image without alt text? Let's find out!
+
+Go to /app/ui/invoices/table.tsx and remove the alt prop from the image. 
+You can use your editor's search feature to quickly find the <Image>:
+
+7.13.7.5 lint function check.
+test,
+/app/ui/invoices/table.tsx
+alt={`${invoice.name}'s profile picture`} // Delete this line
+
+VScode terminal;
+>pnpm lint
+ $ eslint .
+
+C:\Users\rc2ju\Desktop\GitHub\nextjs-dashboard-1\app\ui\invoices\table.tsx
+  90:23  warning  Image elements must have an alt prop, either with meaningful text, or an empty string for decorative images  jsx-a11y/alt-text
+
+✖ 1 problem (0 errors, 1 warning)
+
+at, VScode edit pane;
+shown looks same error messages.
+
+7.13.7.6 Improving form accessibility
+no edit.
+  There are three things we're already doing to improve accessibility in our forms:
+　　・Semantic HTML:
+       Using semantic elements (<input>, <option>, etc) 
+　　　instead of <div>. This allows assistive technologies (AT) to focus on 
+　　　the input elements and provide appropriate contextual information to 
+　　　the user, making the form easier to navigate and understand.
+　　・Labelling:
+       Including <label> and the htmlFor attribute ensures that each form field 
+      has a descriptive text label. This improves AT support by providing context 
+      and also enhances usability by allowing users to click on the label to focus 
+      on the corresponding input field.
+　　・Focus Outline: 
+       The fields are properly styled to show an outline when they are in focus. 
+      This is critical for accessibility as it visually indicates the active 
+      element on the page, helping both keyboard and screen reader users to 
+      understand where they are on the form. 
+       You can verify this by pressing tab.
+
+　These practices lay a good foundation for making your forms more accessible 
+to many users. However, they don't address form validation and errors.
+
+7.13.7.8 Form validation
+7.13.7.8.1 Client-Side validation 
+http://localhost:3000/dashboard/invoices/create
+  Go to http://localhost:3000/dashboard/invoices/create, and 
+submit an empty form. What happens?
+  You get an error! This is because you're sending empty form values to 
+your Server Action. You can prevent this by validating your form on the 
+client or the server.
+
+VScode terminal:
+ GET /dashboard/invoices 200 in 2.9s (next.js: 2.0ms, application-code: 2.9s)
+ POST /dashboard/invoices/create 200 in 9.8s (next.js: 1.9ms, application-code: 9.8s)
+  └─ ƒ createInvoice({}) in 6794ms app/lib/actions.ts
+
+save chapter-13-0 validation error.png
+     chapter-13-1 validation error.png
+
+7.13.7.8.1 Client-Side validation 
+  There are a couple of ways you can validate forms on the client. 
+The simplest would be to rely on the form validation provided by the 
+browser by adding the required attribute to the <input> and <select> elements 
+in your forms. 
+
+For example:
+/app/ui/invoices/create-form.tsx
+<input
+  id="amount"
+  name="amount"
+  type="number"
+  placeholder="Enter USD amount"
+  className="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
+  required // <= added
+/>
+
+http://localhost:3000/dashboard/invoices/create
+　no input, then click button "Create Invoice(青色)",
+got message "Please fill out this field" 
+
+  Submit the form again. The browser will display a warning if you 
+try to submit a form with empty values.　This approach is generally 
+okay because some ATs support browser validation.
+　An alternative to client-side validation is server-side validation. 
+Let's see how you can implement it in the next section. 
+For now, delete the required attributes if you added them.
+
+save chapter-13-3 validation error.png
+save chapter-13-4 validation error.png
+
+
+=working= 
+2026-12-28
+
+7.13.7.8.2 Server-Side validation
+　By validating forms on the server, you can:
+　・Ensure your data is in the expected format before sending it to your database.
+　・Reduce the risk of malicious users bypassing client-side validation.
+　・Have one source of truth for what is considered valid data.
+
+　In your create-form.tsx component, import the useActionState hook 
+from react. Since useActionState is a hook, you will need to turn 
+your form into a Client Component using "use client" directive:
+
+/app/ui/invoices/create-form.tsx
+'use client';
+// ...
+import { useActionState } from 'react';
+
+  Inside your Form Component, the useActionState hook:
+　・Takes two arguments: (action, initialState).
+　・Returns two values: [state, formAction] - the form state, and a 
+　　function to be called when the form is submitted.
+Pass your createInvoice action as an argument of useActionState, 
+and inside your <form action={}> attribute, call formAction.
+
+edit,
+/app/ui/invoices/create-form.tsx
+// ...
+import { useActionState } from 'react'; <= sdded
+ 
+export default function Form({ customers }: { customers: CustomerField[] }) {
+  const [state, formAction] = useActionState(createInvoice, initialState); <= added
+ 
+  return <form action={formAction}>...</form>; <= added
+}
+
+  The initialState can be anything you define, in this case, create an 
+object with two empty keys: message and errors, and import the 
+State type from your actions.ts file. State does not yet exist, 
+but we will create it next:
+
+edit,
+/app/ui/invoices/create-form.tsx
+// ...
+import { createInvoice, State } from '@/app/lib/actions'; <= sdded
+import { useActionState } from 'react';
+ 
+export default function Form({ customers }: { customers: CustomerField[] }) {
+  const initialState: State = { message: null, errors: {} }; <= sdded
+  const [state, formAction] = useActionState(createInvoice, initialState);
+ 
+  return <form action={formAction}>...</form>;
+}
+
+  This may seem confusing initially, but it'll make more sense once you 
+update the server action. Let's do that now.
+  In your action.ts file, you can use Zod to validate form data. 
+Update your FormSchema as follows:
+
+edit, 3 lines
+/app/lib/actions.ts
+const FormSchema = z.object({
+  id: z.string(),
+  customerId: z.string({
+    invalid_type_error: 'Please select a customer.',  <= sdded
+  }),
+  amount: z.coerce
+    .number()
+    .gt(0, { message: 'Please enter an amount greater than $0.' }), <= sdded
+  status: z.enum(['pending', 'paid'], {
+    invalid_type_error: 'Please select an invoice status.', <= sdded
+  }),
+  date: z.string(),
+});
+
+・customerId - Zod already throws an error if the customer field is empty
+　 as it expects a type string. But let's add a friendly message if the 
+　　user doesn't select a customer.
+
+・amount - Since you are coercing the amount type from string to number,
+　 it'll default to zero if the string is empty. Let's tell Zod we always
+　 want the amount greater than 0 with the .gt() function.
+
+・status - Zod already throws an error if the status field is empty as it
+　 expects "pending" or "paid". Let's also add a friendly message if the 
+　 user doesn't select a status.
+
+Next, update your createInvoice action to accept two parameters - 
+prevState and formData:
+
+edit,
+/app/lib/actions.ts
+export type State = {
+  errors?: {
+    customerId?: string[];
+    amount?: string[];
+    status?: string[];
+  };
+  message?: string | null;
+};
+ 
+export async function createInvoice(prevState: State, formData: FormData) {
+  // ...
+}
+
+ask Copilot,
+Q1:
+chapter 13, ### Server-Side validationを学習中です。
+が、coding errorです？
+A1:
+
+If validatedFields isn't successful, we return the function early with 
+the error messages from Zod.
+
+Tip: console.log validatedFields and submit an empty form to see the 
+shape of it.
+
+Finally, since you're handling form validation separately, outside your 
+try/catch block, you can return a specific message for any database errors,
+ your final code should look like this:
+/app/lib/actions.ts
+
+  Great, now let's display the errors in your form component. 
+Back in the create-form.tsx component, you can access the errors using 
+the form state.
+  Add a ternary operator that checks for each specific error. For example, 
+after the customer's field, you can add:
+confirm,
+/app/ui/invoices/create-form.tsx
+
+  Tip: You can console.log state inside your component and check if 
+       everything is wired correctly. Check the console in Dev Tools 
+       as your form is now a Client Component.
+
+  In the code above, you're also adding the following aria labels:
+　・aria-describedby="customer-error": This establishes a relationship 
+　　between the select element and the error message container. 
+　　It indicates that the container with id="customer-error" describes
+　　the select element. Screen readers will read this description when 
+　　the user interacts with the select box to notify them of errors.
+
+　・id="customer-error": This id attribute uniquely identifies the 
+　　HTML element that holds the error message for the select input. 
+　　This is necessary for aria-describedby to establish the relationship.
+
+　・aria-live="polite": The screen reader should politely notify the 
+　　user when the error inside the div is updated. When the content 
+　　changes (e.g. when a user corrects an error), the screen reader 
+　　will announce these changes, but only when the user is idle so as 
+　　not to interrupt them.
+
+
+7.13.7.8.3 Practice: Adding aria labels
+  Using the example above, add errors to your remaining form fields. 
+You should also show a message at the bottom of the form if any fields
+are missing. Your UI should look like this:
+
+7.13.7.8.4 Practice: Adding aria labels
+ pass
+
+save memo-11.txt
+
+to be continued.
+
+2026-12-28
+actions:
+Chapter 14, Adding Authentication

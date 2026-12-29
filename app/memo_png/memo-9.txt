@@ -1,0 +1,368 @@
+C:\Users\rc2ju\Desktop\GitHub\nextjs-dashboard-1\app\memo-3.txt
+
+ref 4. https://nextjs.org/learn
+
+    4.7 https://nextjs.org/learn/dashboard-app/setting-up-your-database#create-a-vercel-account
+        Chapter 6
+    4.7.1 https://vercel.com/docs/deployments/environments#preview-environment-pre-production#preview-urls
+        vercel Connect and deploy your project, Environments
+    4.7.2 https://vercel.com/docs/cli/storage
+
+    4.8 https://nextjs.org/learn/dashboard-app/fetching-data
+        Chapter 7
+
+    4.9 https://nextjs.org/learn/dashboard-app/static-and-dynamic-rendering            
+        Chapter 8
+
+    4.10 https://nextjs.org/learn/dashboard-app/streaming
+         Chapter 9
+
+    4.11 https://nextjs.org/learn/dashboard-app/adding-search-and-pagination
+         Chapter 10
+
+    4.12 https://nextjs.org/learn/dashboard-app/mutating-data      
+         Chapter 11
+    
+    https://nextjs.org/learn/dashboard-app/error-handling
+         Chapter 12
+
+2026-12-27
+actions:
+7.13.6 Chapter 12 Handling Errors
+In this chapter...
+Here are the topics we'll cover
+・How to use the special error.tsx file to catch errors in your route segments, 
+　and show a fallback UI to the user.
+・How to use the notFound function and not-found file to handle 404 errors 
+　(for resources that don’t exist).
+
+
+7.13.6.1 Adding try/catch to Server Actions
+  First, let's add JavaScript's try/catch statements to your Server Actions 
+to allow you to handle errors gracefully.
+  If you know how to do this, spend a few minutes updating your Server Actions,
+or you can copy the code below:
+
+no edit,
+/app/lib/actions.ts
+export async function createInvoice(formData: FormData) {
+export async function updateInvoice(id: string, formData: FormData) {
+
+  Note how redirect is being called outside of the try/catch block. 
+This is because redirect works by throwing an error, which would 
+be caught by the catch block. 
+  To avoid this, you can call redirect after try/catch. redirect would 
+only be reachable if try is successful.
+
+  We're gracefully handling these errors by catching the database issue, 
+and returning a helpful message from our Server Action.
+
+  What happens if there is an uncaught exception in your action? 
+We can simulate this by manually throwing an error. 
+For example, in the deleteInvoice action, throw an error 
+at the top of the function:
+edit,
+/app/lib/actions.ts
+export async function deleteInvoice(id: string) {
+  throw new Error('Failed to Delete Invoice');
+ 
+  // Unreachable code block
+  await sql`DELETE FROM invoices WHERE id = ${id}`;
+  revalidatePath('/dashboard/invoices');
+}
+
+try test, http://localhost:3000/dashboard/invoices
+click trash icon at Michael Novotny $448.00 Sep 10, 2023 =>
+
+⨯ Error: Failed to Delete Invoice
+    at deleteInvoice (app\lib\actions.ts:51:9)
+  49 |
+  50 |   // added Chapter 12
+> 51 |   throw new Error('Failed to Delete Invoice');
+     |         ^
+  52 |
+  53 |   // Unreachable code block
+  54 |   await sql`DELETE FROM invoices WHERE id = ${id}`; {
+  digest: '2288905779'
+}
+ POST /dashboard/invoices 500 in 810ms (next.js: 2ms, application-code: 808ms)
+  └─ ƒ deleteInvoice("37c11cbf-0e3f-4292-b00e-fdcf866974ab") in 2ms app/lib/actions.ts
+[browser] Uncaught Error: Failed to Delete Invoice
+    at deleteInvoice (app\lib\actions.ts:51:9)
+    at form (<anonymous>)
+    at DeleteInvoice (app\ui\invoices\buttons.tsx:37:5)
+    at <anonymous> (app\ui\invoices\table.tsx:53:21)
+    at Result.map (<anonymous>:1:19)
+    at InvoicesTable (app\ui\invoices\table.tsx:23:24)
+    at Page (app\dashboard\invoices\page.tsx:41:9)
+  49 |
+  50 |   // added Chapter 12
+> 51 |   throw new Error('Failed to Delete Invoice');
+     |         ^
+  52 |
+  53 |   // Unreachable code block
+  54 |   await sql`DELETE FROM invoices WHERE id = ${id}`;
+
+ask Copilot
+Q1:
+Chapter 12 Handling Errorsを学習しています。
+/app/lib/actions.tsに下記の一行を追記しました。
+/app/lib/actions.ts
+export async function deleteInvoice(id: string) {
+  throw new Error('Failed to Delete Invoice'); //added chapter 12. to test error.一行を追記
+ 
+  // Unreachable code block
+  await sql`DELETE FROM invoices WHERE id = ${id}`;
+  revalidatePath('/dashboard/invoices');
+}
+
+テストしました。
+at http://localhost:3000/dashboard/invoices,
+click trash icon at Michael Novotny's profile picture
+Michael Novotny, $448.00 Sep 10, 2023 ここの trashをclick
+
+at VScode terminal, got message like:
+⨯ Error: Failed to Delete Invoice
+    at deleteInvoice (app\lib\actions.ts:51:9)
+  49 |
+  50 |   // added Chapter 12
+> 51 |   throw new Error('Failed to Delete Invoice');
+     |         ^
+  52 |
+  53 |   // Unreachable code block
+  54 |   await sql`DELETE FROM invoices WHERE id = ${id}`; {
+  digest: '2288905779'
+}
+ POST /dashboard/invoices 500 in 810ms (next.js: 2ms, application-code: 808ms)
+  └─ ƒ deleteInvoice("37c11cbf-0e3f-4292-b00e-fdcf866974ab") in 2ms app/lib/actions.ts
+[browser] Uncaught Error: Failed to Delete Invoice
+    at deleteInvoice (app\lib\actions.ts:51:9)
+    at form (<anonymous>)
+    at DeleteInvoice (app\ui\invoices\buttons.tsx:37:5)
+    at <anonymous> (app\ui\invoices\table.tsx:53:21)
+    at Result.map (<anonymous>:1:19)
+    at InvoicesTable (app\ui\invoices\table.tsx:23:24)
+    at Page (app\dashboard\invoices\page.tsx:41:9)
+  49 |
+  50 |   // added Chapter 12
+> 51 |   throw new Error('Failed to Delete Invoice');
+     |         ^
+  52 |
+  53 |   // Unreachable code block
+  54 |   await sql`DELETE FROM invoices WHERE id = ${id}`;
+
+A1:
+はい、このログは「意図的に例外を投げたテスト」の結果として正常です。
+
+ゴミ箱は DeleteInvoice の <form action={deleteInvoiceWithId}>
+から送信されています。
+deleteInvoiceWithId は deleteInvoice.bind(null, id)で、
+Michael Novotnyの請求ID 37c11...974abを渡しています。
+ログの deleteInvoice("37c11...974ab")は、ID取得とAction呼び出し
+まで正常です。
+throw new Error(...)が実行されるため、後続の DELETEとrevalidatePathは
+実行されません。
+サーバーはエラーを処理できず、対応するルートへのPOSTがHTTP 500になります。
+このログがブラウザーにそのまま表示されるのは、現状のプロジェクトに
+対象ルートの error.tsx（ファイルが存在しない場合）または親のエラー境界が
+ないためです。Chapter 12でルートに error.tsx を追加すると、
+uncaught errorをユーザー向け画面へ変換できます。
+通常は app/dashboard/invoices/error.tsx に作成します。
+
+概念的には：
+ただし、教材のこの段階では意図的なテストなので、エラー内容を隠さず 
+error.tsx側で表示するか、Try againで再試行できる実装になればよいです。
+
+確認すべき点：
+throwを削除するまでは、Neonの請求削除は絶対に実行されません。
+削除テスト後は、throwの行を削除またはコメントアウトし、実際の 
+DELETEが動作することを確認します。
+
+error.tsxが作成済みなのに同じuncaught表示になる場合は、配置場所と
+ファイル名を確認してください。対象ページ配下なら 
+app/dashboard/invoices/error.tsx、請求一覧の配下ならその場所が適切です。
+
+ブラウザーログの「[browser] Uncaught Error」は、Next.js開発環境の
+開発オーバーレイ/ログであり、サーバー側の例外がブラウザーへ伝播したことを示します。
+
+結論：ログはChapter 12の意図的な例外テストとして妥当です。
+ただし、ユーザー向けのエラー処理画面を確認するには、対象ルートに 
+error.tsx を追加する段階まで進める必要があります。
+もし「ボタンを押したら見えるべきエラー画面の内容」が変わらない場合は、
+追加したファイルのパスとファイル内容を共有してください。
+
+Q2:
+"ルートに error.tsx を追加すると、" ですが、app内にerror.tsx を
+作成すれば良いですか？
+A2:
+いいえ、必ずしも app/直下の app/error.tsxではありません。
+「ルート」に対応するフォルダーへ置きます。
+このケースでは一覧ページはなので、対象を絞るなら
+app/dashboard/invoices/error.tsx
+を作成します。これにより /dashboard/invoices と、その配下の 
+create・[id]/editなどを含む請求セグメントで発生したエラーを扱えます。
+
+選択肢：
+
+請求機能だけのエラー画面：app/dashboard/invoices/error.tsx
+/dashboard配下全体：app/dashboard/error.tsx
+アプリ全体のフォールバック：app/error.tsx
+ただし、より広い場所の error.tsxでも捕捉できる場合があります。
+今回の削除エラーは請求一覧で発生するため、Chapter 12の教材に近いのは 
+app/dashboard/invoices/error.tsxです。
+
+このプロジェクトのNext.jsがNext 16系なら、インストール済みの
+公式ドキュメントでは再試行関数は retryです。例：
+
+add file, 
+app/dashboard/invoices/error.tsx
+
+再テストしました。
+at http://localhost:3000/dashboard/invoices,
+click trash icon at Michael Novotny's profile picture
+Michael Novotny, $448.00 Sep 10, 2023 ここの trashをclick
+
+at VScode terminal, got message like:
+ GET /dashboard/invoices 200 in 5.0s (next.js: 586ms, application-code: 4.4s)
+⨯ Error: Failed to Delete Invoice
+    at deleteInvoice (app\lib\actions.ts:51:9)
+  49 |
+  50 |   // added Chapter 12
+> 51 |   throw new Error('Failed to Delete Invoice'); //added chapter 12. to test error.
+     |         ^
+  52 |
+  53 |   // Unreachable code block
+  54 |   await sql`DELETE FROM invoices WHERE id = ${id}`; {
+  digest: '3480041747'
+}
+ POST /dashboard/invoices 500 in 721ms (next.js: 2ms, application-code: 718ms)
+  └─ ƒ deleteInvoice("37c11cbf-0e3f-4292-b00e-fdcf866974ab") in 2ms app/lib/actions.ts
+
+save screen shot 
+=> chapter-12-3 delete invoice_error_intensionally.png 
+reload http://localhost:3000/dashboard/invoices ok!
+
+注意：
+
+error.tsx は必ず 'use client' を記述するClient Componentです。
+app/error.tsx は「ルート直下のグローバルフォールバック」で、
+配下のルートに特化した app/dashboard/invoices/error.tsxほど
+対象を絞りません。
+作成後も意図的な throw new Error(...) が残っている限り、
+削除は実行されずエラー画面のテストになります。
+この環境では現在該当フォルダーに error.tsx はありません。
+したがって、先に app/dashboard/invoices/へ作成するのが適切です。
+
+おさらいすると、エラー表示の流れは次のとおりです。
+
+deleteInvoiceなどで例外が発生
+Next.jsが対応するルートセグメントのエラー境界を探す
+範囲内の error.tsx がフォールバックUIとして表示される
+retryで再レンダーを試みる
+請求一覧のテストでは app/dashboard/invoices/ に error.tsx を
+置くのが適切です。
+学習テスト後は、意図的な throw を削除・コメントアウトし、実際の
+DELETE処理と再取得を確認するとよいです。
+
+
+Chapter 12, 
+7.13.6.2 Handling all errors with error.tsx
+
+save app/dashboard/invoices/error.tsx to error-0.tsx(per Copilot), then edit
+app/dashboard/invoices/error.tsx
+再々テストしました。
+at http://localhost:3000/dashboard/invoices,
+click trash icon at , Lee Robinson's profile picture
+Lee Robinson　$542.46　Jul 16, 2023 ここの trashをclick
+
+at VScode terminal, got message like:
+[browser] Error: Failed to Delete Invoice
+    at deleteInvoice (app\lib\actions.ts:56:9)
+  54 |   // Total Invoices 13 to 12, deleted 1 record.
+  55 |
+> 56 |   throw new Error('Failed to Delete Invoice'); //added chapter 12. to test error.
+     |         ^
+  57 |
+  58 |   // Unreachable code block
+  59 |   await sql`DELETE FROM invoices WHERE id = ${id}`; (app/dashboard/error.tsx:14:13)
+
+save screen shot 
+=> chapter-12-4 delete invoice_error_intensionally.png 
+reload http://localhost:3000/dashboard/invoices ok!
+
+
+Chapter 12, 
+7.13.6.3 Handling 404 errors with the notFound function
+  Another way you can handle errors gracefully is by using the notFound
+function. While error.tsx is useful for catching uncaught exceptions, 
+notFound can be used when you try to fetch a resource that doesn't 
+exist.
+  For example, visit 
+http://localhost:3000/dashboard/invoices/2e94d1ed-d220-449f-9f11-f0bbceed9645/edit.
+This is a fake UUID that doesn't exist in your database.
+  You'll immediately see error.tsx kicks in because this is a child route 
+of /invoices where error.tsx is defined.
+
+  However, if you want to be more specific, you can show a 404 error to 
+tell the user the resource they're trying to access hasn't been found.
+  You can confirm that the resource hasn't been found by going into 
+your fetchInvoiceById function in data.ts, and adding a console log for 
+the returned invoice:
+
+edit,
+/app/lib/data.ts
+export async function fetchInvoiceById(id: string) {
+  try {
+    // ...
+ 
+    console.log(invoice); // added, Invoice is an empty array []
+    return invoice[0];
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to fetch invoice.');
+  }
+}
+
+edit,
+/dashboard/invoices/[id]/edit/page.tsx
+  use a conditional to invoke notFound if the invoice doesn't exist:
+
+  Then, to show error UI to the user, create a not-found.tsx file 
+inside the /edit folder.
+create and edit,
+/dashboard/invoices/[id]/edit/not-found.tsx
+
+Q1:
+Chapter 12 Handling Errorsを学習中です。not-found内の "404 Not Found" 
+の表示確認　方法が解かりません？
+A1:
+確認方法は、「存在しない請求の、UUIDとして正しいID」を編集URLへ指定することです。
+ブラウザーで次を開くと、今回の環境では not-found.tsx が表示されました。
+http://localhost:3000/dashboard/invoices/00000000-0000-0000-0000-000000000000/edit
+
+表示確認：
+404 Not Found
+Could not find the requested invoice.
+Go Back
+この表示は、ローカルで実際に確認できています。
+
+仕組み：
+1. 編集ページが fetchInvoiceById(id) を呼ぶ
+2. Neonに該当行がない場合、取得結果が undefinedになる
+3. page.tsx の if (!invoice) notFound() が実行される
+4. 同じ editフォルダー配下の not-found.tsx が表示される
+
+app/dashboard/invoices/[id]/edit/not-found.tsx の配置は
+このルートに対して適切です。
+
+save screen shot 
+=> chapter-12-5 search invoice_error_intensionally.png 
+
+completed,
+Chapter 12, 
+7.13.6.3 Handling 404 errors with the notFound function
+
+to be continued Chapter 13, Improving Accessibility
+
+Chapter 13, 
+7.14 Improving Accessibility

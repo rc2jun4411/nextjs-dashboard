@@ -1,0 +1,376 @@
+C:\Users\rc2ju\Desktop\GitHub\nextjs-dashboard-1\app\memo-3.txt
+
+ref 4. https://nextjs.org/learn
+
+    4.7 https://nextjs.org/learn/dashboard-app/setting-up-your-database#create-a-vercel-account
+        Chapter 6
+    4.7.1 https://vercel.com/docs/deployments/environments#preview-environment-pre-production#preview-urls
+        vercel Connect and deploy your project, Environments
+    4.7.2 https://vercel.com/docs/cli/storage
+
+    4.8 https://nextjs.org/learn/dashboard-app/fetching-data
+        Chapter 7
+
+    4.9 https://nextjs.org/learn/dashboard-app/static-and-dynamic-rendering            
+        Chapter 8
+
+    4.10 https://nextjs.org/learn/dashboard-app/streaming
+         Chapter 9
+
+    4.11 https://nextjs.org/learn/dashboard-app/adding-search-and-pagination
+         Chapter 10
+
+    4.12 https://nextjs.org/learn/dashboard-app/mutating-data      
+         Chapter 11
+    
+    4.13 https://nextjs.org/learn/dashboard-app/error-handling
+         Chapter 12
+
+    4.14 https://nextjs.org/learn/dashboard-app/improving-accessibility
+         Chapter 13
+    
+    4.15 https://nextjs.org/learn/dashboard-app/adding-authentication
+         Chapter 14
+
+2026-12-28
+actions:
+Chapter 14, Adding Authentication
+In this chapter...
+ Here are the topics we'll cover
+ ・What is authentication.
+ ・How to add authentication to your app using NextAuth.js.
+ ・How to use Proxy to redirect users and protect your routes.
+ ・How to use React's useActionState to handle pending states and form errors.
+
+Authentication vs. Authorization
+In web development, authentication and authorization serve different roles:
+　Authentication is about making sure the user is who they say they are. 
+You're proving your identity with something you have like a username and password.
+　Authorization is the next step. Once a user's identity is confirmed, 
+authorization decides what parts of the application they are allowed to use.
+
+7.13.8 Chapter 14, Adding Authentication
+7.13.8.1 Creating the login route
+  Start by creating a new route in your application called /login
+edit,
+/app/login/page.tsx
+
+7.13.8.2 NextAuth.js, Setting up NextAuth.js
+  NextAuth.js abstracts away much of the complexity involved in managing sessions, 
+sign-in and sign-out, and other aspects of authentication.
+  Install NextAuth.js by running the following command in your terminal:
+
+>_ Terminal
+>pnpm i next-auth@beta =>ok
+ dependencies:
+- next-auth 5.0.0-beta.25
++ next-auth 5.0.0-beta.32
+
+Done in 31.8s using pnpm v12.21.0
+
+7.13.8.3 secret key,
+  Next, generate a secret key for your application. 
+This key is used to encrypt cookies, ensuring the security of user sessions. 
+You can do this by running the following command in your terminal:
+
+>_ Chrome
+# Windows can use https://generate-secret.vercel.app/32
+
+Then, in your .env file, add your generated key to the AUTH_SECRET variable:
+key:
+783bdb1910041d0a9419639e678fc6a5
+
+  For auth to work in production, you'll need to update your 
+environment variables in your Vercel project too. 
+Check out this guide on how to add environment variables on Vercel.
+
+7.13.8.4 Adding the pages option
+  Create an auth.config.ts file at the root of our project that exports an 
+authConfig object. This object will contain the configuration options for 
+NextAuth.js. 
+  For now, it will only contain the pages option:
+
+edit,
+/auth.config.ts
+  You can use the pages option to specify the route for custom sign-in, 
+sign-out, and error pages.
+  This is not required, but by adding signIn: '/login' into our pages option, 
+the user will be redirected to our custom login page, 
+rather than the NextAuth.js default page.
+
+ask Copilot,
+Q1:
+Chapter 14, ### Adding the pages optionを学習中です。が、
+/auth.config.ts　とapp/page.tsxにerrorです？
+A1:
+1. auth.config.ts を nextjs-dashboard-1 に移動。
+2.  import Link from 'next/link'; 
+    import styles from '@/app/ui/home.module.css';  
+    import Image from 'next/image';
+    のcommentを削除
+3. VScodeをreload.
+
+Q2:
+「Sign Out」をクリックして、ログインページへ遷移できません？
+A2:
+はい、現状は「Sign Out」をクリックしてもログインページへ遷移しません。
+ブラウザー操作でもクリック後のURLは http://localhost:3000/dashboard のままでした。
+
+原因は、sidenav.tsx の <form> に signOut のサーバーアクションが設定されておらず、
+ボタンのデフォルト送信（現在ページへの送信）になっているためです。また、現在のファイル構成には
+NextAuthの signOut を提供するルート設定（例：auth.ts）も見当たりません。
+
+Chapter 14で行う想定は、NextAuthの signOut をサーバーアクションとして呼び出す実装です。
+最低限必要なのは、認証設定の実装（多くの場合ルート直下の auth.ts）と、SideNavの 
+<form action={...}> です。次のステップでは、講義の「Sign Out」実装を追加して
+から再テストする必要があります。
+
+Q3:
+Protecting your routes with Next.js Proxyに進みます。
+A3:
+Proxy保護を追加し、型チェックも成功しました。ブラウザーで /dashboard を再読み込みすると、
+次のログインURLへリダイレクトされることを確認できました。
+
+現在のURL: 
+http://localhost:3000/login?callbackUrl=http%3A%2F%2Flocalhost%3A3000%2Fdashboard
+ログイン画面が表示されました。
+更新した auth.config.ts
+追加した proxy.ts
+ただし、現時点ではプロジェクトに auth.ts、Credentialsプロバイダー、ログイン／ログアウト処理が
+まだないため、ログイン後にダッシュボードへ戻る状態は未完成です。
+
+次はChapter 14の「Credentials providerを追加して認証処理を実装する」ステップへ進む必要が
+あります。
+
+
+7.13.8.5 Protecting your routes with Next.js Proxy
+  Next, add the logic to protect your routes. This will prevent users 
+from accessing the dashboard pages unless they are logged in.
+
+edit,
+/auth.config.ts
+
+  The authorized callback is used to verify if the request is authorized 
+to access a page with Next.js Proxy. It is called before a request is
+completed, and it receives an object with the auth and request 
+properties. The auth property contains the user's session, and 
+the request property contains the incoming request.
+
+  The providers option is an array where you list different login options.
+For now, it's an empty array to satisfy NextAuth config. 
+You'll learn more about it in the Adding the Credentials provider section.
+
+  Next, you will need to import the authConfig object into a Proxy file.
+In the root of your project, create a file called proxy.ts and paste the
+following code:
+
+edit,
+/proxy.ts
+
+  Here you're initializing NextAuth.js with the authConfig object and 
+exporting the auth property. You're also using the matcher option from 
+Proxy to specify that it should run on specific paths.
+
+  The advantage of employing Proxy for this task is that the protected 
+routes will not even start rendering until the Proxy verifies the 
+authentication, enhancing both the security and performance of your 
+application.
+
+
+7.13.8.6.1 Password hashing
+  It's good practice to hash passwords before storing them in
+a database. Hashing converts a password into a fixed-length string 
+of characters, which appears random, providing a layer of security 
+even if the user's data is exposed.
+  When seeding your database, you used a package called bcrypt to hash 
+the user's password before storing it in the database. You will use it 
+again later in this chapter to compare that the password entered by the 
+user matches the one in the database. However, you will need to create 
+a separate file for the bcrypt package. This is because bcrypt relies 
+on Node.js APIs not available in Next.js Proxy.
+  Create a new file called auth.ts that spreads your authConfig object:
+edit,
+/auth.ts
+
+7.13.8.6.2 Adding the Credentials provider
+  Next, you will need to add the providers option for NextAuth.js. 
+providers is an array where you list different login options such as 
+Google or GitHub. For this course, we will focus on using 
+the Credentials provider only.
+  The Credentials provider allows users to log in with a username and 
+a password.
+
+edit,
+/auth.ts  
+
+Good to know:
+There are other alternative providers such as OAuth or email. 
+See the NextAuth.js docs for a full list of options.
+
+7.13.8.6.3 Adding the sign in functionality
+  You can use the authorize function to handle the authentication logic. 
+Similarly to Server Actions, you can use zod to validate the email and 
+password before checking if the user exists in the database:
+  After validating the credentials, create a new getUser function that 
+queries the user from the database.
+  Then, call bcrypt.compare to check if the passwords match:
+
+edit,
+/auth.ts
+
+  Finally, if the passwords match you want to return the user, otherwise, 
+return null to prevent the user from logging in.
+
+7.13.8.6.4 Updating the login form
+  Now you need to connect the auth logic with your login form. 
+In your actions.ts file, create a new action called authenticate. 
+This action should import the signIn function from auth.ts:
+
+edit,
+/app/lib/actions.ts
+
+  If there's a 'CredentialsSignin' error, you want to show an appropriate
+error message. You can learn about NextAuth.js errors in the documentation
+
+  Finally, in your login-form.tsx component, 
+you can use React's useActionState to call the server action, 
+handle form errors, and display the form's pending state:
+
+edit,
+app/ui/login-form.tsx
+error,
+ask Copilot,
+Q1:
+Chapter 14, ### Updating the login formを学習中です。
+が、auth.tsにerrorです？import bcrypt from 'bcrypt';で、
+Cannnot find module "bcrypt"?
+A1:
+原因は、auth.ts が bcrypt を参照している一方、このプロジェクトには bcryptjs 
+しかインストールされていないことでした。
+修正:
+現在の auth.ts をそのように変更済みです。bcryptjs.compare() は await を付けているため、
+そのまま使用できます。
+併せて auth.config.ts に重複していた providers を削除しました。
+
+
+7.13.8.6.5 Adding the logout functionality
+  To add the logout functionality to <SideNav />, call the signOut function 
+from auth.ts in your <form> element:
+
+edit,
+/ui/dashboard/sidenav.tsx
+
+A2:
+「Adding the logout functionality」用の設定を追加しました。
+変更内容:
+sidenav.tsx
+signOut をインポート
+<form> にサーバーアクションを追加
+ログアウト後は /へリダイレクト
+proxy.ts
+空の authConfig ベースではなく、Credentialsを含む auth.ts の認証処理をProxyで
+使用するよう変更
+型チェックは成功しました。
+エラーなしです。
+ただし、ブラウザー上でログアウト動作を確認するには、まずログインしてダッシュボードへ
+到達する必要があります。ログアウト後の想定動作は以下です。
+
+「Sign Out」をクリック
+セッションCookieが削除される
+/へリダイレクトされる
+再度 /dashboardへアクセスすると /loginへ戻される
+ログアウト後にログイン画面へ直接戻す講座の例では redirectTo: '/login'、
+ホームへ戻す場合は redirectTo: '/'です。
+現在は講義と同じ概念ですが、元の講義がログイン画面へ戻す指定なら、
+redirectTo: '/'をredirectTo: '/login'へ変更してください。
+
+7.13.8.6.6 Adding the logout functionality
+  To add the logout functionality to <SideNav />, call the signOut function 
+from auth.ts in your <form> element:
+
+reconfirmation,
+/ui/dashboard/sidenav.tsx <= ok!
+
+7.13.8.6.7 Try it out
+  Now, try it out. You should be able to log in and out of your application 
+using the following credentials:
+
+Email: user@nextmail.com
+Password: 123456
+
+reload VScode,
+>pnpm dev
+$ next dev --turbopack
+▲ Next.js 16.5.3 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://192.168.56.1:3000
+- Environments: .env.local
+✓ Ready in 1552ms
+✓ Running next.config.ts took 417ms
+⨯ The file "./proxy.ts" must export a function, either as a default export or as a named "proxy" export.
+This function is what Next.js runs for every request handled by this proxy (previously called middleware).
+
+Why this happens:
+- You are migrating from `middleware` to `proxy`, but haven't updated the exported function.
+- The file exists but doesn't export a function.
+- The export is not a function (e.g., an object or constant).
+- There's a syntax error preventing the export from being recognized.
+
+To fix it:
+- Ensure this file has either a default or "proxy" function export.
+
+Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+
+ GET /login 200 in 1625ms (next.js: 850ms, proxy.ts: 386ms, application-code: 389ms)
+
+>http://localhost:3000/dashboard => 表示ok!
+>http://localhost:3000/dashboard/invoices => 表示ok!
+>http://localhost:3000/ => 表示ok!
+>http://localhost:3000/login => 表示ok!
+  >e-mail: user@nextmail.com
+  >pwd: 123456
+  >click button "Login(青色)"
+　  >go back to dashboard page http://localhost:3000/dashboard
+      >click button "Sign Out(hovered to 青色)", 
+       then go back to root page http://localhost:3000/
+        >click button "Log in(青色)" => go to login page 
+         http://localhost:3000/login
+        　  >e-mail: user@nextmail.com
+            >pwd: 123456
+again, and again
+
+Q2:
+VScode terminalでpnpm devを実行すると、messageがでます？
+✓ Running next.config.ts took 120ms
+⨯ The file "./proxy.ts" must export a function, either as a default export 
+or as a named "proxy" export.
+A2:
+はい、修正したほうが安全です。
+現在の proxy.ts は、
+export { auth as default } from '@/auth';
+
+のように「default」という名前へ再エクスポートしています。現在の Next.js では、
+これが関数 export と静的に認識されず、このエラーになります。ページ表示ができても、
+認証 Proxy が正常に動作しない可能性があります。
+
+まず、proxy.ts を次の形へ変更するのがおすすめです。
+export { auth as proxy } from '@/auth';
+
+export const config = {
+  matcher: ['/((?!api|_next/static|_next/image|.*\\.png$).*)'],
+};
+
+Next.js 16では proxy.ts は default export または名前付き proxy export が必要です。
+変更後に開発サーバーを再起動してください。
+
+
+認証ライブラリ側で型や実行時エラーが出る場合は、NextAuth の auth が現在のバージョンで
+ Proxy と互換性があるか確認が必要です。なお、現在の Next.js は latest、NextAuth は 
+ beta 系なので依存関係の更新で挙動が変わることがあります。
+ 
+ まず上記の変更を試してください。
+
+実施済、VScode terminalでwarning でなくなった。2026-12-29
+
+next Chapter 15 Adding Metadata
+2026-12-29

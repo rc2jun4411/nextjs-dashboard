@@ -1,3 +1,5 @@
+// C:\Users\rc2ju\Desktop\GitHub\nextjs-dashboard-1\app\lib\utils.ts
+
 import { Revenue } from './definitions';
 
 export const formatCurrency = (amount: number) => {
