@@ -334,3 +334,50 @@ DBの中から email が一致する行を探し、入力した 123456 をDBに
 メモやコード内の元データ: placeholder-data.ts
 実際に照合する保存先: Neonデータベースの users テーブル
 接続先の設定: .env.local の POSTGRES_URL など
+
+Q3:
+GitHubにcommitしました。Vercelでdeployできますか？
+A3:
+まずデプロイ前チェックとして、CLI・リンク状態・未コミット変更・モノレポ構成・現在のコミットを確認します。
+まずはプレビュー（本番を変更しない）として進められるか調べます。
+
+作業ツリーはクリーンで、現在のコミットは 6ef78f9 です。
+プロジェクトのリンク状態とワークスペース構成を確認し、デプロイ対象が明確か判断します。
+
+これから既存プロジェクト一覧を確認し、リポジトリ名に対応するプロジェクトへリンクします。
+見つかったらプレビューへデプロイします。
+
+対象プロジェクトは nextjs-dashboard と確認できました。
+リンクしてプレビューデプロイを実行します。
+
+アップロードは完了しましたが、ビルドで失敗しました。
+失敗原因をビルドログから特定し、該当箇所を修正します。
+
+失敗原因は、ビルド時に PostgreSQLへ接続できず、/dashboard の静的生成に失敗したことです。
+Vercel に環境変数が設定されているか確認し、不足している場合は設定方法を案内します。
+Gitの変更内容も確認します。
+
+データベース接続先 POSTGRES_URL は Production 環境にのみ設定され、Preview 環境にはありません。
+今回のプレビュー失敗を直すには Preview にも同じ値を設定する必要があります。
+まず Vercel が加えた不要な .gitignore 変更だけを戻します。
+
+
+はい、Previewへのデプロイは成功しました。
+
+Deploy Result
+URL: https://nextjs-dashboard-o23ugy7j4-rc2jun4411.vercel.app
+Target: Preview
+Status: READY
+Commit: 6ef78f9
+確認: / と /login が応答することを確認済み
+Preview環境へ以下を追加しました。
+
+POSTGRES_URL
+AUTH_SECRET
+本番環境へのデプロイは実行していません。Previewデプロイは本番を変更しません。
+本番へ公開する場合は明示的な確認が必要です。
+
+
+Q4:
+URL: https://nextjs-dashboard-o23ugy7j4-rc2jun4411.vercel.app
+Chromeで表示、確認できました。ありがとうございました。
