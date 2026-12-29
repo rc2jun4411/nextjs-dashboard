@@ -220,3 +220,117 @@ Congratulations on finishing the Next.js App Router Fundamentals course!
 
 Now that you've completed the final chapter, 
 you're ready to ship an app with the Next.js App Router.
+
+Q1:
+loginの仕組みを復習しています。
+import LoginForm from '@/app/ui/login-form';で、
+login-form.tsx配下のtreeを作れますか❓
+
+A1:
+はい、次のようなツリーで理解できます。
+app/login/page.tsx
+└── LoginPage
+    ├── AcmeLogo
+    │   └── app/ui/acme-logo.tsx
+    └── Suspense
+        └── LoginForm  ← app/ui/login-form.tsx
+            ├── useSearchParams()
+            │   └── callbackUrl
+            │       └── URLパラメータ、または "/dashboard"
+            ├── useActionState(authenticate, undefined)
+            ├── Email入力欄
+            │   ├── <label htmlFor="email">
+            │   ├── <input name="email" type="email">
+            │   └── AtSymbolIcon
+            ├── Password入力欄
+            │   ├── <label htmlFor="password">
+            │   ├── <input name="password" type="password">
+            │   └── KeyIcon
+            ├── <input name="redirectTo" type="hidden">
+            ├── Button
+            │   ├── ログイン実行中は isPending
+            │   └── ArrowRightIcon
+            └── エラー表示
+                ├── ExclamationCircleIcon
+                └── エラー文字列
+
+ログイン処理の実行経路は以下です。
+LoginPage
+  └── LoginForm
+      └── useActionState(authenticate)
+          └── form送信
+              └── authenticate(formData)
+                  └── app/lib/actions.ts
+                      └── signIn("credentials", formData)
+                          └── auth.ts
+                              └── NextAuth
+                                  ├── auth.config.ts
+                                  │   └── pages.signIn = "/login"
+                                  └── Credentials provider
+                                      ├── Zodでemail/passwordを検証
+                                      ├── PostgreSQLからユーザー検索
+                                      ├── bcryptでパスワード照合
+                                      └── 成功時にセッション作成
+                                  └── redirectToへリダイレクト
+                                      └── 通常は "/dashboard"
+
+主な役割は次の通りです。
+
+login/page.tsx: LoginFormを表示するページ
+login-form.tsx: 入力欄、ボタン、エラー表示、callbackUrl処理
+actions.ts:     クライアントからの認証処理を受け、signIn()を呼び出すServer Action
+auth.ts:        認証設定、DB照合、パスワード照合
+auth.config.ts: 未ログイン時のリダイレクトやログインページ指定
+proxy.ts:       各リクエストを認証対象のページへ進む前に検査
+
+特に重要なのは、login-form.tsx が自分でDB照合しているわけではなく、
+authenticateというServer Actionへフォームデータを渡すことです。
+
+
+Q2:
+照合する、Email: user@nextmail.com
+　　Password: 123456が、収納されているfileはどれですか？
+A2:
+照合元がコード内の初期データか、外部のNeonデータベースかを区別できるよう確認します。
+password がハッシュ化される処理とDB投入箇所も見ます。
+
+照合の基準データは主に、外部DB（Neon）の users テーブルに保存されています。
+入力メールアドレス: user@nextmail.com
+入力パスワード: 123456
+
+確認処理: ./auth.ts　folder nextjs-dashboard-1内
+
+メールでDBを検索
+入力パスワードとDBのハッシュ済みパスワードを比較
+const user = await sql<User[]>`
+  SELECT * FROM users WHERE email=${email}
+`;
+
+const passwordsMatch =
+  await bcrypt.compare(password, user.password);
+
+デモ用の元データは app/lib/placeholder-data.ts にあります。
+const users = [
+  {
+    id: '410544b2-4001-4271-9855-fec4b6a7552a',
+    name: 'User',
+    email: 'user@nextmail.com',
+    password: '123456',
+  },
+];
+
+ただし、実際のログイン照合ではこのファイルの値が直接読み込まれるのではありません。
+placeholder-data.ts
+  └── 初期データとして使用
+      └── データベースへ投入
+          └── Neon / users テーブル
+              └── auth.tsが照合
+
+ポイントは、auth.ts は
+DBの中から email が一致する行を探し、入力した 123456 をDBに
+保存されたパスワードハッシュと bcrypt.compare() で比較することです。
+=> ./auth.ts　folder nextjs-dashboard-1内
+
+メモやコード内の元データ: placeholder-data.ts
+実際に照合する保存先: Neonデータベースの users テーブル
+接続先の設定: .env.local の POSTGRES_URL など
